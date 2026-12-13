@@ -1,0 +1,103 @@
+# Provider arguments and blocks this module deliberately does not expose.
+#
+# `just schema-coverage` (and CI) compares every resource in the module with the provider schema and
+# fails on any argument or block the module does not set, any deprecated or removed one it still
+# sets, and a missing timeouts block. A gap left on purpose is listed here with the reason, so the
+# decision is reviewed in the pull request. path is the resource type, then the argument or block,
+# with nested blocks separated by dots. An entry that no longer matches a gap fails the check too.
+#
+# Example:
+#
+# exclusions:
+#   - path: azurerm_virtual_network.subnet
+#     reason: >-
+#       Subnets are azurerm_subnet resources; setting the inline argument as well would make the two
+#       fight over the same subnets.
+
+exclusions:
+  # --- azapi_resource: resource pricing, JIT policies, API collections, SQL VA settings and baselines
+  - path: azapi_resource.create_headers
+    reason: >-
+      Extra request headers. None of the Microsoft.Security PUTs here take any.
+  - path: azapi_resource.read_headers
+    reason: >-
+      Extra request headers. None of the GETs take any.
+  - path: azapi_resource.update_headers
+    reason: >-
+      Extra request headers. Updates are PUTs of the same body, which take none.
+  - path: azapi_resource.delete_headers
+    reason: >-
+      Extra request headers. None of the DELETEs take any.
+  - path: azapi_resource.create_query_parameters
+    reason: >-
+      Set on baseline rules, which send databaseName when the baseline is written through a server
+      (for master and other databases without a resource id of their own). The other PUTs take
+      nothing besides api-version, which azapi adds from type.
+  - path: azapi_resource.read_query_parameters
+    reason: >-
+      Set on baseline rules (databaseName, as for create). The other GETs take only api-version.
+  - path: azapi_resource.update_query_parameters
+    reason: >-
+      Set on baseline rules (databaseName, as for create). The other updates take only api-version.
+  - path: azapi_resource.delete_query_parameters
+    reason: >-
+      Set on baseline rules (databaseName, as for create). The other DELETEs take only api-version.
+  - path: azapi_resource.identity
+    reason: >-
+      None of these types has a managed identity in its API: resource-level pricings, JIT policies,
+      API collections and SQL vulnerability assessment settings and baselines are all extension or
+      proxy resources without one.
+  - path: azapi_resource.locks
+    reason: >-
+      A mutex across azapi resources writing to one parent. Every resource here has its own name
+      and parent (validated unique at plan), and no API documents serialised writes between them.
+  - path: azapi_resource.ignore_body_changes
+    reason: >-
+      The module owns each body it sends. A JIT policy's request history (properties.requests) is
+      written by the service, is not in the body, and so is never compared or overwritten.
+  - path: azapi_resource.ignore_casing
+    reason: >-
+      The services return the property names and values the module sends; no casing drift to hide.
+  - path: azapi_resource.ignore_missing_property
+    reason: >-
+      Left at azapi's default (true). It matters for baseline rules: the PUT takes latestScan and
+      results at the top level while the GET returns properties.results, so the sent keys are absent
+      on read and must not show as drift.
+  - path: azapi_resource.ignore_null_property
+    reason: >-
+      The module never sends nulls: optional parts (subPlan, publicIpAddress, the source prefix form,
+      results with latestScan) are left out of the body instead.
+  - path: azapi_resource.ignore_other_items_in_list
+    reason: >-
+      The module owns the whole virtualMachines and ports lists of a JIT policy. A machine added to
+      the same policy in the portal is drift that the next apply removes, which is what owning the
+      policy means (documented in the README).
+  - path: azapi_resource.list_unique_id_property
+    reason: >-
+      Same reason as ignore_other_items_in_list: list items are compared in full, in the order sent.
+  - path: azapi_resource.replace_triggers_external_values
+    reason: >-
+      Replacement follows the name and parent, which azapi already treats as forcing a new resource.
+      Nothing outside a resource should replace it.
+  - path: azapi_resource.replace_triggers_refs
+    reason: >-
+      Same reason as replace_triggers_external_values: no body property should force replacement.
+  - path: azapi_resource.sensitive_body
+    reason: >-
+      Write-only body for secrets. None of these bodies holds a secret.
+  - path: azapi_resource.sensitive_body_version
+    reason: >-
+      Only meaningful with sensitive_body, which is not used.
+  - path: azapi_resource.location
+    reason: >-
+      Every resource here is an extension or proxy resource without a location of its own. A JIT
+      policy's location is read-only in the API and comes from its parent path
+      (Microsoft.Security/locations/{location}).
+  - path: azapi_resource.tags
+    reason: >-
+      None of these types takes tags: they are extension or proxy resources of the target they
+      configure.
+  - path: azapi_resource.response_export_values
+    reason: >-
+      Set on every resource except baseline rules, whose read returns only the results the module
+      sent, so there is nothing read-only worth exporting.
