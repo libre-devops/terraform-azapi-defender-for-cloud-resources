@@ -295,13 +295,13 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 | Name | Version |
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | >= 2.6.1, < 3.0.0 |
+| <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | >= 2.14.0, < 3.0.0 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_azapi"></a> [azapi](#provider\_azapi) | >= 2.6.1, < 3.0.0 |
+| <a name="provider_azapi"></a> [azapi](#provider\_azapi) | >= 2.14.0, < 3.0.0 |
 
 ## Modules
 
