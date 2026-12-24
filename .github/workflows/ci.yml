@@ -15,7 +15,7 @@ permissions:
 # Live testing is a deliberate, manual step (see README).
 jobs:
   validate:
-    name: Validate (analyzer, fmt, validate, test, schema coverage, tflint, trivy)
+    name: Validate (analyzer, fmt, validate, test, policy, schema coverage, tflint, trivy)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,6 +51,11 @@ jobs:
             terraform -chdir="${d}" validate
           done
           terraform test
+
+      # Format, the Libre DevOps standard, provider schemas, and tests that have to prove every policy.
+      # No plan is judged here: that takes HCP Terraform, with policies/ in a policy set.
+      - name: Terraform policies
+        uses: libre-devops/terraform-azure/policy@ff5486222197655c028c9398ac763d4ae592d8ca # v1.1.0
 
       - name: Install uv
         uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3

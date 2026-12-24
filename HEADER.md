@@ -254,6 +254,23 @@ IP, and no two policies with one name in one resource group and region; one onbo
 (revisions included); `database_name` exactly when a baseline targets a server, no results with
 `latest_scan`, and one baseline per rule and database; and api-version shapes.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `defender_sql_vulnerability_assessment_on` | `azapi_resource` | Set state to Enabled (enabled = true in the Libre DevOps module), so that the databases are scanned for misconfigurations and excessive permissions. Ignore this if you turn scanning off here on purpose. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
