@@ -68,7 +68,7 @@ run "nothing_by_default" {
 
   assert {
     condition = (
-      length(azapi_resource.resource_pricing) + length(azapi_resource.jit_network_access_policy) + length(azapi_resource.api_collection) +
+      length(azapi_update_resource.resource_pricing) + length(azapi_resource.jit_network_access_policy) + length(azapi_resource.api_collection) +
       length(azapi_resource.sql_vulnerability_assessment) + length(azapi_resource.sql_vulnerability_assessment_baseline_rule) == 0
     )
     error_message = "With no entries the module should manage nothing."
@@ -94,7 +94,7 @@ run "every_section_together" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].schema_validation_enabled && azapi_resource.api_collection["echo"].schema_validation_enabled
+    condition     = azapi_resource.api_collection["echo"].schema_validation_enabled
     error_message = "Schema validation should be on by default."
   }
 
@@ -135,7 +135,7 @@ run "api_versions_are_variables" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2099-01-01" && data.azapi_resource.subscription_pricing["11111111-1111-1111-1111-111111111111|VirtualMachines"].type == "Microsoft.Security/pricings@2099-01-01"
+    condition     = azapi_update_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2099-01-01" && data.azapi_resource.subscription_pricing["11111111-1111-1111-1111-111111111111|VirtualMachines"].type == "Microsoft.Security/pricings@2099-01-01"
     error_message = "pricing_api_version should drive the resource-level pricing and the plan reads."
   }
 
@@ -155,7 +155,7 @@ run "api_versions_are_variables" {
   }
 
   assert {
-    condition     = !azapi_resource.resource_pricing["vm"].schema_validation_enabled && !azapi_resource.sql_vulnerability_assessment_baseline_rule["db"].schema_validation_enabled
+    condition     = !azapi_resource.sql_vulnerability_assessment_baseline_rule["db"].schema_validation_enabled
     error_message = "schema_validation_enabled = false should reach every resource."
   }
 }
@@ -170,7 +170,7 @@ run "other_known_api_versions_validate" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2026-07-01"
+    condition     = azapi_update_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2026-07-01"
     error_message = "The newest stable pricings version should validate."
   }
 }
@@ -202,7 +202,7 @@ run "retries_and_timeouts_pass_through" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].retry == null
+    condition     = azapi_update_resource.resource_pricing["vm"].retry == null
     error_message = "retry_error_message_regex = null should add no retries."
   }
 

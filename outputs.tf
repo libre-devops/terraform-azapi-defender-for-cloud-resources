@@ -21,7 +21,7 @@ output "jit_network_access_policy_ids" {
 
 output "resource_pricing_ids" {
   description = "Map of resource_pricings key to the resource-level pricing id."
-  value       = { for k, v in azapi_resource.resource_pricing : k => v.id }
+  value       = { for k, v in azapi_update_resource.resource_pricing : k => v.id }
 }
 
 output "resource_pricings" {

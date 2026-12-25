@@ -101,3 +101,73 @@ exclusions:
     reason: >-
       Set on every resource except baseline rules, whose read returns only the results the module
       sent, so there is nothing read-only worth exporting.
+
+  # --- azapi_update_resource: resource pricing
+  - path: azapi_update_resource.ignore_casing
+    reason: >-
+      The API returns the property names as they are sent.
+  - path: azapi_update_resource.ignore_missing_property
+    reason: >-
+      The provider's default is right: both properties come back from the API.
+  - path: azapi_update_resource.ignore_other_items_in_list
+    reason: >-
+      The body holds no list.
+  - path: azapi_update_resource.list_unique_id_property
+    reason: >-
+      The body holds no list.
+  - path: azapi_update_resource.locks
+    reason: >-
+      Each entry is on a machine of its own, and nothing else here writes to it.
+  - path: azapi_update_resource.read_headers
+    reason: >-
+      The API needs none.
+  - path: azapi_update_resource.read_override
+    reason: >-
+      A plain GET answers for every machine.
+  - path: azapi_update_resource.read_query_parameters
+    reason: >-
+      The API needs none.
+  - path: azapi_update_resource.resource_id
+    reason: >-
+      The parent and the fixed name say the same.
+  - path: azapi_update_resource.sensitive_body
+    reason: >-
+      Nothing in the body is secret.
+  - path: azapi_update_resource.sensitive_body_version
+    reason: >-
+      Nothing in the body is secret.
+  - path: azapi_update_resource.update_headers
+    reason: >-
+      The API needs none.
+  - path: azapi_update_resource.update_query_parameters
+    reason: >-
+      The API needs none.
+
+  # --- azapi_resource_action: the DELETE that hands a machine back
+  - path: azapi_resource_action.action
+    reason: >-
+      The request is a DELETE on the setting itself.
+  - path: azapi_resource_action.body
+    reason: >-
+      A DELETE has none.
+  - path: azapi_resource_action.headers
+    reason: >-
+      The API needs none.
+  - path: azapi_resource_action.locks
+    reason: >-
+      It runs after the setting it removes, and nothing else writes there.
+  - path: azapi_resource_action.query_parameters
+    reason: >-
+      The API needs none.
+  - path: azapi_resource_action.response_export_values
+    reason: >-
+      A DELETE answers with nothing to keep.
+  - path: azapi_resource_action.sensitive_body
+    reason: >-
+      A DELETE has none.
+  - path: azapi_resource_action.sensitive_body_version
+    reason: >-
+      A DELETE has none.
+  - path: azapi_resource_action.sensitive_response_export_values
+    reason: >-
+      A DELETE answers with nothing to keep.

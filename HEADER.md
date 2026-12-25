@@ -124,7 +124,12 @@ server, overriding the subscription. Microsoft allows two things per resource:
 
 A subscription plan with `enforce = True` stops resources overriding it; the module warns when it
 finds one. **Destroying an entry** sends DELETE, which removes the resource-level setting: the
-machine then follows its subscription again (the API reports it as inherited).
+machine then follows its subscription again (the API reports it as inherited). Changing the tier does
+the same first, so for a moment the machine is on its subscription's plan.
+
+The API has an entry for every machine, the inherited one included, so an entry here is written over it
+and never imported. Before 4.1.1 the module tried to create it, and every apply stopped with "Resource
+already exists".
 
 Resource-level pricing arrived in api-version 2024-01-01, the version Microsoft's own instructions
 use and this module's default.

@@ -310,7 +310,8 @@ variable "schema_validation_enabled" {
 Validate request bodies against the schema embedded in the azapi provider at plan. That schema only
 knows the api-versions the installed azapi release shipped with, and azapi refuses any other. When
 you move an api-version variable to a version newer than your azapi knows, either upgrade azapi or
-set this to false, and ARM validates the body on the PUT instead.
+set this to false, and ARM validates the body on the PUT instead. resource_pricings
+is not checked either way: azapi has no such check for a setting that already exists.
 DESC
   type        = bool
   default     = true

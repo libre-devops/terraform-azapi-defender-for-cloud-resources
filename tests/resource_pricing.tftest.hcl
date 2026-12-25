@@ -20,6 +20,13 @@ mock_provider "azapi" {
     }
   }
 
+  mock_resource "azapi_update_resource" {
+    defaults = {
+      id     = "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-ldo-euw-tst-01/providers/Microsoft.Compute/virtualMachines/vm-ldo-euw-tst-01/providers/Microsoft.Security/pricings/VirtualMachines"
+      output = { inherited = "False", inherited_from = null }
+    }
+  }
+
   mock_data "azapi_resource" {
     defaults = {
       output = { tier = "Standard", sub_plan = "P2", enforce = "False" }
@@ -43,23 +50,28 @@ run "plan_1_on_a_virtual_machine" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2024-01-01"
+    condition     = azapi_update_resource.resource_pricing["vm"].type == "Microsoft.Security/pricings@2024-01-01"
     error_message = "Resource-level pricing should use Microsoft.Security/pricings at pricing_api_version."
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].name == "VirtualMachines"
+    condition     = azapi_update_resource.resource_pricing["vm"].name == "VirtualMachines"
     error_message = "Resource-level pricing is always the VirtualMachines plan."
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].parent_id == "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-ldo-euw-tst-01/providers/Microsoft.Compute/virtualMachines/vm-ldo-euw-tst-01"
+    condition     = azapi_update_resource.resource_pricing["vm"].parent_id == "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-ldo-euw-tst-01/providers/Microsoft.Compute/virtualMachines/vm-ldo-euw-tst-01"
     error_message = "The pricing should be an extension of the machine itself."
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].body.properties.pricingTier == "Standard" && azapi_resource.resource_pricing["vm"].body.properties.subPlan == "P1"
+    condition     = azapi_update_resource.resource_pricing["vm"].body.properties.pricingTier == "Standard" && azapi_update_resource.resource_pricing["vm"].body.properties.subPlan == "P1"
     error_message = "Standard should send pricingTier Standard with subPlan P1, the only plan Microsoft allows per resource."
+  }
+
+  assert {
+    condition     = azapi_resource_action.resource_pricing_removed["vm"].method == "DELETE" && azapi_resource_action.resource_pricing_removed["vm"].when == "destroy" && endswith(azapi_resource_action.resource_pricing_removed["vm"].resource_id, "/pricings/VirtualMachines")
+    error_message = "Destroying an entry should delete the machine's own setting, which hands it back to its subscription."
   }
 
   assert {
@@ -86,12 +98,12 @@ run "free_excludes_a_machine_and_sends_no_sub_plan" {
   }
 
   assert {
-    condition     = azapi_resource.resource_pricing["vm"].body.properties.pricingTier == "Free"
+    condition     = azapi_update_resource.resource_pricing["vm"].body.properties.pricingTier == "Free"
     error_message = "Free should send pricingTier Free."
   }
 
   assert {
-    condition     = !can(azapi_resource.resource_pricing["vm"].body.properties.subPlan)
+    condition     = !can(azapi_update_resource.resource_pricing["vm"].body.properties.subPlan)
     error_message = "Free should send no subPlan, as Microsoft's disable example does."
   }
 }
@@ -107,7 +119,7 @@ run "scale_sets_and_arc_machines_are_accepted" {
   }
 
   assert {
-    condition     = length(azapi_resource.resource_pricing) == 2
+    condition     = length(azapi_update_resource.resource_pricing) == 2
     error_message = "Scale sets and Arc machines support resource-level pricing too."
   }
 

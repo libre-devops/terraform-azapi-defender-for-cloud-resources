@@ -112,7 +112,10 @@ data "azapi_resource" "subscription_pricing" {
 # Defender for Servers on one resource. Standard is Plan 1, the only plan Microsoft allows per
 # resource; Free turns the plan off for the resource. DELETE (destroy) removes the override, and the
 # resource follows its subscription again.
-resource "azapi_resource" "resource_pricing" {
+# Defender for Cloud answers for every machine, with the subscription's plan while the machine has none
+# of its own. So there is never anything to create, and azapi_resource stops with "Resource already
+# exists". This writes over what is there.
+resource "azapi_update_resource" "resource_pricing" {
   for_each = var.resource_pricings
 
   type      = "Microsoft.Security/pricings@${var.pricing_api_version}"
@@ -131,14 +134,47 @@ resource "azapi_resource" "resource_pricing" {
     inherited_from = "properties.inheritedFrom"
   }
 
-  schema_validation_enabled = var.schema_validation_enabled
-  retry                     = local.retry
+  # A machine that changes tier goes back to its subscription's plan first, so nothing of the old one
+  # is sent along with the new.
+  replace_triggers_external_values = [each.value.tier]
+
+  retry = local.retry
 
   timeouts {
     create = var.timeouts.create
     read   = var.timeouts.read
     update = var.timeouts.update
     delete = var.timeouts.delete
+  }
+}
+
+# Destroying an update resource leaves the setting where it is. This sends the DELETE that gives the
+# machine back to its subscription.
+resource "azapi_resource_action" "resource_pricing_removed" {
+  for_each = var.resource_pricings
+
+  type             = "Microsoft.Security/pricings@${var.pricing_api_version}"
+  resource_id      = azapi_update_resource.resource_pricing[each.key].id
+  method           = "DELETE"
+  when             = "destroy"
+  ignore_not_found = true
+  retry            = local.retry
+
+  timeouts {
+    create = var.timeouts.create
+    read   = var.timeouts.read
+    update = var.timeouts.update
+    delete = var.timeouts.delete
+  }
+}
+
+# Up to 4.1.0 this was an azapi_resource, which only an import could get into state. Such an entry is
+# forgotten and not deleted: the two resources above take over from it.
+removed {
+  from = azapi_resource.resource_pricing
+
+  lifecycle {
+    destroy = false
   }
 }
 
